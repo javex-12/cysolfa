@@ -1,8 +1,7 @@
 import { useState, useMemo, useEffect } from 'react'
 import { 
-  Search, Music, BookOpen, ChevronRight, Menu, X, Heart, 
-  Copy, Check, Share2, Plus, Edit3, Save, Trash2, Download, 
-  Settings, Info, LayoutGrid, List
+  Search, Music, ChevronRight, Menu, X, Heart, 
+  Copy, Check, Plus, Edit3, Save, Trash2, Download
 } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import initialHymns from './hymns.json'
@@ -40,14 +39,19 @@ function App() {
     const timer = setTimeout(() => setIsLoading(false), 1500)
     
     // PWA Install Logic
-    window.addEventListener('beforeinstallprompt', (e) => {
+    const handleBeforeInstallPrompt = (e: any) => {
       e.preventDefault()
       setInstallPrompt(e)
       // Show prompt after 10 seconds if not installed
       setTimeout(() => setShowInstallToast(true), 10000)
-    })
+    }
 
-    return () => clearTimeout(timer)
+    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt)
+
+    return () => {
+      clearTimeout(timer)
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt)
+    }
   }, [])
 
   const handleInstall = async () => {
@@ -114,6 +118,7 @@ function App() {
       <AnimatePresence>
         {isLoading && (
           <motion.div 
+            key="loader"
             exit={{ opacity: 0, y: -20 }}
             className="fixed inset-0 z-[100] bg-[#0f172a] flex flex-col items-center justify-center p-6 text-center"
           >
@@ -252,7 +257,7 @@ function App() {
                       onClick={() => copyToClipboard(selectedHymn.solfa.join('\n'))}
                       className="p-3 bg-white/5 hover:bg-white/10 rounded-xl transition-all border border-white/5 flex items-center gap-2 text-xs font-bold"
                     >
-                      {copied ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />} {copied ? 'Copied' : 'Copy'}
+                      {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />} {copied ? 'Copied' : 'Copy'}
                     </button>
                     <button 
                       onClick={() => toggleFavorite(selectedHymn.id)}
@@ -308,6 +313,7 @@ function App() {
       <AnimatePresence>
         {isEditorOpen && editHymn && (
           <motion.div 
+            key="editor"
             initial={{ opacity: 0 }} 
             animate={{ opacity: 1 }} 
             exit={{ opacity: 0 }}
@@ -366,6 +372,7 @@ function App() {
       <AnimatePresence>
         {showInstallToast && (
           <motion.div 
+            key="install-toast"
             initial={{ y: 100, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 100, opacity: 0 }}
